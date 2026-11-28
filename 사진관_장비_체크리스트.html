@@ -1,0 +1,431 @@
+<title>사진관 장비 체크리스트</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: 촬영 현장 체크시트. 상단 예산 스트립 → 필터 → 분류별 표. 중간 회색(18% 그레이카드) 바탕에 텅스텐 앰버 포인트. */
+:root{
+  --bg:#f3f3f1; --surface:#ffffff; --sunken:#e9e9e5; --line:#d8d7d1;
+  --fg:#1d1e1c; --muted:#686a64; --accent:#b4630f; --accent-soft:#f6e6d2;
+  --ok:#2f7a3c; --ok-soft:#dcefdf; --warn:#9a6a00; --warn-soft:#f7ecc8; --hold:#7b7d78; --hold-soft:#e6e6e2;
+  --over:#b3261e;
+  --f-body:"IBM Plex Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#171816; --surface:#20211f; --sunken:#2a2b28; --line:#3a3b37;
+  --fg:#ecebe6; --muted:#a3a49d; --accent:#e89a45; --accent-soft:#3b2b18;
+  --ok:#7cc488; --ok-soft:#1e3523; --warn:#e2bb55; --warn-soft:#3a3118; --hold:#9fa19a; --hold-soft:#2e2f2c;
+  --over:#f08a80; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#171816; --surface:#20211f; --sunken:#2a2b28; --line:#3a3b37;
+  --fg:#ecebe6; --muted:#a3a49d; --accent:#e89a45; --accent-soft:#3b2b18;
+  --ok:#7cc488; --ok-soft:#1e3523; --warn:#e2bb55; --warn-soft:#3a3118; --hold:#9fa19a; --hold-soft:#2e2f2c;
+  --over:#f08a80; color-scheme:dark }
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+.wrap{max-width:1180px;margin:0 auto;display:grid;gap:24px}
+h1{font-size:clamp(1.5rem,3.2vw,2.1rem);font-weight:700;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h2{font-size:1.05rem;font-weight:600;margin:0;text-wrap:balance}
+.eyebrow{font-family:var(--f-mono);font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lead{color:var(--muted);max-width:68ch;margin:6px 0 0}
+.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px}
+.sync{font-size:.82rem;color:var(--muted);display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--hold)}
+.sync[data-s="db"] .dot{background:var(--ok)}
+.sync[data-s="local"] .dot{background:var(--warn)}
+
+/* 예산 스트립 */
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.stat{padding:14px 16px;display:grid;gap:2px;border-right:1px solid var(--line);min-width:0}
+.stat:last-child{border-right:0}
+.stat .k{font-size:.78rem;color:var(--muted)}
+.stat .v{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:1.25rem;font-weight:500}
+.stat .s{font-size:.78rem;color:var(--muted)}
+.stat.budget input{font:inherit;font-family:var(--f-mono);font-size:1.1rem;width:100%;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--sunken);color:var(--fg)}
+.over{color:var(--over)} .under{color:var(--ok)}
+.bar{height:6px;background:var(--sunken);border-radius:3px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+
+/* 필터 */
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:.84rem;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.filters select,.filters input[type=search]{font:inherit;font-size:.86rem;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+.filters input[type=search]{flex:1 1 180px;min-width:0}
+.count{font-size:.82rem;color:var(--muted);margin-left:auto}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* 표 */
+.tbl-wrap{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{padding:9px 10px;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line)}
+thead th{position:sticky;top:0;background:var(--sunken);font-size:.76rem;font-weight:600;color:var(--muted);white-space:nowrap;z-index:1}
+tr.cat td{background:var(--accent-soft);font-weight:600;font-size:.86rem;padding:8px 10px}
+tr.cat .num{font-weight:500;color:var(--muted);float:right}
+td.r,th.r{text-align:right}
+.no{font-family:var(--f-mono);color:var(--muted);font-size:.78rem}
+.name{font-weight:600}
+.model{color:var(--muted);font-size:.8rem}
+.note{color:var(--muted);font-size:.78rem;max-width:26ch}
+.tag{display:inline-block;font-size:.72rem;padding:1px 7px;border-radius:4px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.tag.p-필수{border-color:var(--accent);color:var(--accent)}
+.tag.st-2차{background:var(--sunken)}
+td input,td select{font:inherit;font-size:.85rem;padding:5px 7px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);width:100%}
+td input.n{font-family:var(--f-mono);text-align:right}
+.qty{width:56px}.price{width:112px}.actual{width:120px}.vendor{min-width:110px}
+select.status{font-weight:600;width:auto}
+select.status[data-v="견적중"]{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+select.status[data-v="구매완료"]{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+select.status[data-v="보류"]{background:var(--hold-soft);color:var(--hold);border-color:transparent}
+tr.item[data-status="구매완료"] .name{color:var(--ok)}
+tr.item[data-status="보류"] .name{text-decoration:line-through;color:var(--hold)}
+td input:disabled,td select:disabled{opacity:.75;cursor:not-allowed}
+
+/* 분류 요약 */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:4px;min-width:0}
+.card .t{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.card .row{display:flex;justify-content:space-between;gap:8px;font-size:.82rem;color:var(--muted)}
+.card .row b{font-family:var(--f-mono);font-weight:500;color:var(--fg);font-variant-numeric:tabular-nums}
+
+.notes{font-size:.84rem;color:var(--muted);display:grid;gap:4px;max-width:80ch}
+.notes p{margin:0}
+
+/* 휴대폰: 행 → 카드 */
+@media (max-width:760px){
+  .stat{border-right:0;border-bottom:1px solid var(--line)}
+  .tbl-wrap{background:transparent;border:0;overflow:visible}
+  table,tbody{display:block}
+  thead{display:none}
+  tr.cat{display:block;margin-top:14px}
+  tr.cat td{display:block;border-radius:8px 8px 0 0;border:0}
+  tr.item{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;background:var(--surface);border:1px solid var(--line);border-top:0;padding:12px}
+  tr.item td{display:block;border:0;padding:0;min-width:0}
+  tr.item td[data-l]::before{content:attr(data-l);display:block;font-size:.7rem;color:var(--muted);margin-bottom:2px}
+  td.c-main{grid-column:1/-1}
+  td.c-note{grid-column:1/-1}
+  td.c-no,td.c-zone{display:none!important}
+  .qty,.price,.actual,.vendor{width:100%}
+  td.r{text-align:left}
+  .note{max-width:none}
+}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">복합 스튜디오 · 증명·프로필 + 가족·돌·반려동물</div>
+      <h1>사진관 장비 체크리스트</h1>
+      <p class="lead">50개 품목의 수량·단가를 고치고, 구매하면서 상태와 실제 구매가를 적으세요. 합계와 예산 대비 금액은 바로 다시 계산됩니다.</p>
+    </div>
+    <div class="sync" id="sync" data-s="none"><span class="dot"></span><span id="syncText">저장소 연결 중…</span></div>
+  </header>
+
+  <section class="strip" aria-label="예산 요약">
+    <div class="stat"><span class="k">예상 총액</span><span class="v" id="sTotal">-</span><span class="s" id="sTotalSub"></span></div>
+    <div class="stat"><span class="k">1차 (개업 시)</span><span class="v" id="s1">-</span><span class="s" id="s2"></span></div>
+    <div class="stat budget"><label class="k" for="budget">내 장비 예산 (원)</label><input id="budget" class="num" inputmode="numeric" autocomplete="off"><span class="s" id="sDiff"></span></div>
+    <div class="stat"><span class="k">구매 진행</span><span class="v" id="sDone">-</span><div class="bar"><i id="sBar"></i></div></div>
+    <div class="stat"><span class="k">실제 지출</span><span class="v" id="sSpent">-</span><span class="s" id="sLeft"></span></div>
+  </section>
+
+  <section class="filters" aria-label="필터">
+    <div class="chips" id="catChips" role="group" aria-label="분류"></div>
+    <select id="fPri" aria-label="우선순위"><option value="">우선순위 전체</option><option>필수</option><option>권장</option><option>선택</option></select>
+    <select id="fStage" aria-label="구매 단계"><option value="">단계 전체</option><option>1차</option><option>2차</option></select>
+    <select id="fStatus" aria-label="구매 상태"><option value="">상태 전체</option><option>미구매</option><option>견적중</option><option>구매완료</option><option>보류</option></select>
+    <input type="search" id="fQ" placeholder="품목·모델 검색" aria-label="검색">
+    <span class="count" id="count"></span>
+  </section>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr>
+        <th>No</th><th>구역</th><th>품목 / 추천 모델</th><th>구분</th><th class="r">수량</th><th class="r">예상 단가</th><th class="r">예상 금액</th><th>상태</th><th class="r">실제 구매가</th><th>구매처</th><th>비고</th>
+      </tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <section style="display:grid;gap:10px">
+    <h2>분류별 집계</h2>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section class="notes">
+    <h2 style="color:var(--fg)">가정과 주의사항</h2>
+    <p>예상 단가는 2026년 11월 기준 대략적인 시세 추정치이며 실제 견적이 아닙니다. 견적을 받으면 단가 칸을 고치세요.</p>
+    <p>인테리어, 보증금, 월세, 마케팅 비용은 빠진 장비 예산입니다. 모델명은 캐논 기준 예시입니다.</p>
+    <p>1차는 개업할 때 살 품목, 2차는 고객층을 확인한 뒤 추가할 품목입니다. 기본 예산 3,500만 원은 예시 값입니다.</p>
+    <p>Adobe 포토그래피 플랜 가격(₩363,600/년, 연간 선결제)은 adobe.com/kr에서 2026년 11월 28일 확인했습니다.</p>
+  </section>
+</div>
+
+<script>
+const ITEMS = [{"id": "i01", "zone": "공통", "cat": "카메라·렌즈", "name": "주력 바디", "model": "캐논 EOS R6 Mark III", "qty": 1, "price": 3600000, "pri": "필수", "stage": "1차", "note": "B구역 가족·인물"}, {"id": "i02", "zone": "A 증명", "cat": "카메라·렌즈", "name": "두 번째 바디 (예비 겸용)", "model": "캐논 EOS R8 Mark II", "qty": 1, "price": 2700000, "pri": "필수", "stage": "1차", "note": "증명 부스 고정 / 고장 대비. 카드 슬롯 수 확인"}, {"id": "i03", "zone": "공통", "cat": "카메라·렌즈", "name": "인물 단렌즈", "model": "RF 85mm F2 Macro IS STM", "qty": 1, "price": 750000, "pri": "필수", "stage": "1차", "note": "증명·프로필"}, {"id": "i04", "zone": "B 가족", "cat": "카메라·렌즈", "name": "표준 줌렌즈", "model": "RF 24-70mm F2.8L IS USM", "qty": 1, "price": 3000000, "pri": "필수", "stage": "1차", "note": "대안: RF 24-105mm F4L (저렴)"}, {"id": "i05", "zone": "공통", "cat": "카메라·렌즈", "name": "망원 줌렌즈", "model": "RF 70-200mm F4L IS USM", "qty": 1, "price": 2100000, "pri": "선택", "stage": "2차", "note": "상반신 프로필·반려동물"}, {"id": "i06", "zone": "공통", "cat": "카메라·렌즈", "name": "예비 배터리", "model": "캐논 LP-E6 계열 정품", "qty": 3, "price": 120000, "pri": "필수", "stage": "1차", "note": "바디 호환 모델 확인"}, {"id": "i07", "zone": "공통", "cat": "카메라·렌즈", "name": "메모리카드", "model": "바디 규격 (CFexpress/SD)", "qty": 4, "price": 150000, "pri": "필수", "stage": "1차", "note": "듀얼 기록용"}, {"id": "i08", "zone": "A 증명", "cat": "카메라·렌즈", "name": "카메라 스탠드", "model": "컬럼형 스튜디오 스탠드", "qty": 1, "price": 600000, "pri": "권장", "stage": "1차", "note": "증명 촬영 높이·거리 고정"}, {"id": "i09", "zone": "B 가족", "cat": "카메라·렌즈", "name": "삼각대", "model": "중형 삼각대 + 볼헤드", "qty": 1, "price": 300000, "pri": "필수", "stage": "1차", "note": ""}, {"id": "i10", "zone": "공통", "cat": "카메라·렌즈", "name": "테더링 케이블", "model": "USB-C 5m 이상", "qty": 3, "price": 50000, "pri": "필수", "stage": "1차", "note": "여분 필수 (소모품)"}, {"id": "i11", "zone": "A 증명", "cat": "조명", "name": "스튜디오 스트로보", "model": "Godox SK·QT 계열 등", "qty": 3, "price": 350000, "pri": "필수", "stage": "1차", "note": "주광 + 배경 + 헤어"}, {"id": "i12", "zone": "A 증명", "cat": "조명", "name": "증명용 모디파이어", "model": "소프트박스 / 뷰티디시", "qty": 2, "price": 100000, "pri": "필수", "stage": "1차", "note": ""}, {"id": "i13", "zone": "B 가족", "cat": "조명", "name": "고출력 스트로보", "model": "Godox AD600 Pro 계열 등", "qty": 2, "price": 1300000, "pri": "필수", "stage": "1차", "note": "배터리식 → 야외 출장 겸용"}, {"id": "i14", "zone": "B 가족", "cat": "조명", "name": "중출력 스트로보", "model": "Godox AD400/AD300 Pro 계열 등", "qty": 2, "price": 900000, "pri": "필수", "stage": "1차", "note": "배경·윤곽광"}, {"id": "i15", "zone": "B 가족", "cat": "조명", "name": "대형 모디파이어", "model": "옥타박스·파라볼릭 150cm 이상", "qty": 1, "price": 300000, "pri": "필수", "stage": "1차", "note": "대가족 균일 조명"}, {"id": "i16", "zone": "B 가족", "cat": "조명", "name": "스트립박스", "model": "30×140cm", "qty": 2, "price": 120000, "pri": "권장", "stage": "1차", "note": ""}, {"id": "i17", "zone": "B 가족", "cat": "조명", "name": "반사판 / V-플랫", "model": "대형 반사·차광판", "qty": 2, "price": 150000, "pri": "권장", "stage": "1차", "note": ""}, {"id": "i18", "zone": "공통", "cat": "조명", "name": "무선 트리거", "model": "조명 브랜드 + 카메라 호환", "qty": 2, "price": 120000, "pri": "필수", "stage": "1차", "note": "조명 브랜드 통일 권장"}, {"id": "i19", "zone": "공통", "cat": "조명", "name": "라이트 스탠드", "model": "에어쿠션 스탠드", "qty": 6, "price": 80000, "pri": "필수", "stage": "1차", "note": ""}, {"id": "i20", "zone": "B 가족", "cat": "조명", "name": "붐 스탠드", "model": "헤어·탑라이트용", "qty": 1, "price": 200000, "pri": "권장", "stage": "1차", "note": ""}, {"id": "i21", "zone": "공통", "cat": "조명", "name": "모래주머니", "model": "스탠드 고정용", "qty": 6, "price": 15000, "pri": "필수", "stage": "1차", "note": "안전"}, {"id": "i22", "zone": "B 가족", "cat": "조명", "name": "LED 지속광", "model": "COB LED + 소프트박스", "qty": 2, "price": 400000, "pri": "선택", "stage": "2차", "note": "아기·반려동물 (플래시 놀람 방지)"}, {"id": "i23", "zone": "B 가족", "cat": "배경·세트", "name": "배경 시스템", "model": "3롤 체인식 (벽/천장 고정)", "qty": 1, "price": 600000, "pri": "필수", "stage": "1차", "note": ""}, {"id": "i24", "zone": "B 가족", "cat": "배경·세트", "name": "배경지 2.72m", "model": "흰색/회색/검정/시그니처 컬러", "qty": 4, "price": 120000, "pri": "필수", "stage": "1차", "note": "검정 = 흑백 가족사진"}, {"id": "i25", "zone": "A 증명", "cat": "배경·세트", "name": "증명용 배경", "model": "흰색 / 하늘색", "qty": 2, "price": 50000, "pri": "필수", "stage": "1차", "note": "여권·증명 규격"}, {"id": "i26", "zone": "공통", "cat": "배경·세트", "name": "높이 조절 의자", "model": "스튜디오 스툴", "qty": 2, "price": 100000, "pri": "필수", "stage": "1차", "note": ""}, {"id": "i27", "zone": "B 가족", "cat": "배경·세트", "name": "가족 벤치 / 단상", "model": "뒷줄 높이용", "qty": 1, "price": 300000, "pri": "필수", "stage": "1차", "note": ""}, {"id": "i28", "zone": "B 가족", "cat": "배경·세트", "name": "돌 소품 세트", "model": "의상·소품·데코", "qty": 1, "price": 500000, "pri": "권장", "stage": "2차", "note": "고객층 확인 후 확장"}, {"id": "i29", "zone": "B 가족", "cat": "배경·세트", "name": "반려동물 소품", "model": "매트·장난감", "qty": 1, "price": 100000, "pri": "선택", "stage": "2차", "note": ""}, {"id": "i30", "zone": "B 가족", "cat": "배경·세트", "name": "바닥재", "model": "흰색 데코타일 / 매트", "qty": 1, "price": 400000, "pri": "권장", "stage": "1차", "note": "인테리어 견적 포함 여부 확인"}, {"id": "i31", "zone": "상담·보정", "cat": "보정·상담", "name": "보정 PC", "model": "고성능 데스크탑", "qty": 1, "price": 3000000, "pri": "필수", "stage": "1차", "note": ""}, {"id": "i32", "zone": "상담·보정", "cat": "보정·상담", "name": "사진용 모니터", "model": "EIZO / BenQ 사진가용 등", "qty": 1, "price": 1500000, "pri": "필수", "stage": "1차", "note": ""}, {"id": "i33", "zone": "상담·보정", "cat": "보정·상담", "name": "캘리브레이터", "model": "Calibrite / Datacolor 등", "qty": 1, "price": 400000, "pri": "필수", "stage": "1차", "note": "정기 교정"}, {"id": "i34", "zone": "상담·보정", "cat": "보정·상담", "name": "상담용 TV", "model": "55인치 이상", "qty": 1, "price": 1000000, "pri": "권장", "stage": "1차", "note": "시안 셀렉·액자 업셀링"}, {"id": "i35", "zone": "상담·보정", "cat": "보정·상담", "name": "보정 소프트웨어 (연)", "model": "Capture One 또는 Adobe 포토그래피", "qty": 1, "price": 400000, "pri": "필수", "stage": "1차", "note": "Adobe 포토그래피 ₩363,600/년 (2026.11 확인)"}, {"id": "i36", "zone": "상담·보정", "cat": "보정·상담", "name": "예약·고객관리 (연)", "model": "네이버 예약 등 + 관리 툴", "qty": 1, "price": 200000, "pri": "권장", "stage": "1차", "note": ""}, {"id": "i37", "zone": "출력", "cat": "출력", "name": "열승화 프린터", "model": "DNP 등 증명사진용", "qty": 1, "price": 1500000, "pri": "필수", "stage": "1차", "note": ""}, {"id": "i38", "zone": "출력", "cat": "출력", "name": "용지·리본 초기 재고", "model": "프린터 전용 미디어", "qty": 1, "price": 500000, "pri": "필수", "stage": "1차", "note": ""}, {"id": "i39", "zone": "출력", "cat": "출력", "name": "증명사진 재단기", "model": "규격 커터", "qty": 1, "price": 150000, "pri": "필수", "stage": "1차", "note": ""}, {"id": "i40", "zone": "출력", "cat": "출력", "name": "코팅기", "model": "", "qty": 1, "price": 100000, "pri": "권장", "stage": "1차", "note": ""}, {"id": "i41", "zone": "출력", "cat": "출력", "name": "액자·앨범 샘플", "model": "상담 공간 진열용", "qty": 1, "price": 500000, "pri": "권장", "stage": "1차", "note": "대형 인화는 외주 출력소 제휴"}, {"id": "i42", "zone": "공통", "cat": "백업·전원", "name": "NAS + HDD", "model": "2베이 이상, 미러링", "qty": 1, "price": 1000000, "pri": "필수", "stage": "1차", "note": "3-2-1 백업"}, {"id": "i43", "zone": "공통", "cat": "백업·전원", "name": "클라우드 백업 (연)", "model": "", "qty": 1, "price": 150000, "pri": "필수", "stage": "1차", "note": ""}, {"id": "i44", "zone": "공통", "cat": "백업·전원", "name": "UPS", "model": "PC·NAS용 무정전 전원", "qty": 1, "price": 300000, "pri": "권장", "stage": "1차", "note": ""}, {"id": "i45", "zone": "대기·메이크업", "cat": "기타", "name": "메이크업 거울·조명", "model": "", "qty": 1, "price": 400000, "pri": "권장", "stage": "1차", "note": ""}, {"id": "i46", "zone": "대기·메이크업", "cat": "기타", "name": "헤어 도구 세트", "model": "고데기·빗·스프레이", "qty": 1, "price": 150000, "pri": "권장", "stage": "1차", "note": ""}, {"id": "i47", "zone": "대기·메이크업", "cat": "기타", "name": "증명·프로필 의상", "model": "자켓·블라우스·넥타이", "qty": 1, "price": 300000, "pri": "권장", "stage": "1차", "note": ""}, {"id": "i48", "zone": "공통", "cat": "기타", "name": "블루투스 스피커", "model": "", "qty": 1, "price": 100000, "pri": "선택", "stage": "1차", "note": "아이 달래기·분위기"}, {"id": "i49", "zone": "대기·메이크업", "cat": "기타", "name": "아기 의자 / 기저귀 교환대", "model": "", "qty": 1, "price": 200000, "pri": "권장", "stage": "2차", "note": ""}, {"id": "i50", "zone": "B 가족", "cat": "기타", "name": "반려동물 위생용품", "model": "배변패드·탈취제", "qty": 1, "price": 50000, "pri": "선택", "stage": "2차", "note": ""}];
+const CATS = [...new Set(ITEMS.map(i => i.cat))];
+const BY = Object.fromEntries(ITEMS.map(i => [i.id, i]));
+const LS_KEY = 'studio-checklist-v1';
+const DEFAULT_BUDGET = 35000000;
+
+let state = {};          // id -> {qty, price, status, actual, vendor}
+let budget = DEFAULT_BUDGET;
+let mode = 'local';      // 'db' | 'local'
+let readOnly = false;
+let db = null;
+const chains = {};
+const filt = { cat: '', pri: '', stage: '', status: '', q: '' };
+
+const $ = s => document.querySelector(s);
+const won = n => (n == null || isNaN(n)) ? '-' : Math.round(n).toLocaleString('ko-KR');
+const man = n => {                       // 만 원 단위 요약
+  if (n == null || isNaN(n)) return '-';
+  const v = Math.round(n / 10000);
+  return v.toLocaleString('ko-KR') + '만 원';
+};
+const parseNum = s => { const v = Number(String(s).replace(/[^\d.-]/g, '')); return isFinite(v) && String(s).trim() !== '' ? v : null; };
+
+function cur(id) {
+  const it = BY[id], s = state[id] || {};
+  return {
+    qty: s.qty ?? it.qty, price: s.price ?? it.price,
+    status: s.status || '미구매', actual: s.actual ?? null, vendor: s.vendor || ''
+  };
+}
+
+/* ---------- 저장 ---------- */
+function loadLocal() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) { const o = JSON.parse(raw); state = o.state || {}; if (typeof o.budget === 'number') budget = o.budget; }
+  } catch (e) {}
+}
+function saveLocal() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify({ state, budget })); } catch (e) {}
+}
+function setSync(s, text) { $('#sync').dataset.s = s; $('#syncText').textContent = text; }
+
+function clean(o) { const r = {}; for (const k in o) if (o[k] !== undefined) r[k] = o[k]; return r; }
+
+function persistItem(id) {
+  if (mode !== 'db') { saveLocal(); return; }
+  const body = clean({ ...(state[id] || {}) });
+  chains[id] = (chains[id] || Promise.resolve())
+    .then(() => db.collection('items').doc(id).set(body))
+    .catch(onWriteError);
+}
+function persistBudget() {
+  if (mode !== 'db') { saveLocal(); return; }
+  chains._b = (chains._b || Promise.resolve())
+    .then(() => db.doc('settings/budget').set({ budget }))
+    .catch(onWriteError);
+}
+function onWriteError(e) {
+  if (e && e.code === 'invalid_argument') { setReadOnly(true); setSync('none', '읽기 전용: 이 페이지를 수정할 권한이 없습니다'); }
+  else if (e && e.code === 'quota_exceeded') setSync('none', '저장 공간이 가득 차 저장하지 못했습니다');
+  else setSync('local', '저장하지 못했습니다. 잠시 후 다시 수정해 보세요');
+}
+
+/* ---------- 표 그리기 (한 번) ---------- */
+function opt(v, sel) { const o = document.createElement('option'); o.textContent = v; if (v === sel) o.selected = true; return o; }
+function td(cls, label) { const c = document.createElement('td'); if (cls) c.className = cls; if (label) c.dataset.l = label; return c; }
+
+function buildTable() {
+  const tb = $('#tbody');
+  CATS.forEach(cat => {
+    const h = document.createElement('tr'); h.className = 'cat'; h.dataset.cat = cat;
+    const c = document.createElement('td'); c.colSpan = 11;
+    const nm = document.createElement('span'); nm.textContent = cat;
+    const sm = document.createElement('span'); sm.className = 'num'; sm.dataset.catsum = cat;
+    c.append(nm, sm); h.append(c); tb.append(h);
+
+    ITEMS.filter(i => i.cat === cat).forEach(it => {
+      const tr = document.createElement('tr'); tr.className = 'item'; tr.dataset.id = it.id; tr.dataset.cat = cat;
+      const no = td('c-no'); no.innerHTML = '<span class="no"></span>'; no.firstChild.textContent = '#' + it.id.slice(1);
+      const zone = td('c-zone'); zone.textContent = it.zone;
+      const main = td('c-main');
+      const n = document.createElement('div'); n.className = 'name'; n.textContent = it.name;
+      const m = document.createElement('div'); m.className = 'model'; m.textContent = it.model + (it.model ? ' · ' : '') + it.zone;
+      main.append(n, m);
+      const tags = td('', '구분');
+      const t1 = document.createElement('span'); t1.className = 'tag p-' + it.pri; t1.textContent = it.pri;
+      const t2 = document.createElement('span'); t2.className = 'tag st-' + it.stage; t2.textContent = it.stage;
+      tags.append(t1, document.createTextNode(' '), t2);
+
+      const q = td('r', '수량'); const qi = document.createElement('input');
+      qi.className = 'n qty'; qi.id = 'q-' + it.id; qi.inputMode = 'numeric'; qi.setAttribute('aria-label', it.name + ' 수량'); q.append(qi);
+      const p = td('r', '예상 단가'); const pi = document.createElement('input');
+      pi.className = 'n price'; pi.id = 'p-' + it.id; pi.inputMode = 'numeric'; pi.setAttribute('aria-label', it.name + ' 예상 단가'); p.append(pi);
+      const amt = td('r num', '예상 금액'); amt.dataset.amt = it.id;
+      const st = td('', '상태'); const ss = document.createElement('select');
+      ss.className = 'status'; ss.id = 's-' + it.id; ss.setAttribute('aria-label', it.name + ' 구매 상태');
+      ['미구매', '견적중', '구매완료', '보류'].forEach(v => ss.append(opt(v)));
+      st.append(ss);
+      const ac = td('r', '실제 구매가'); const ai = document.createElement('input');
+      ai.className = 'n actual'; ai.id = 'a-' + it.id; ai.inputMode = 'numeric'; ai.placeholder = '-'; ai.setAttribute('aria-label', it.name + ' 실제 구매가'); ac.append(ai);
+      const vd = td('', '구매처'); const vi = document.createElement('input');
+      vi.className = 'vendor'; vi.id = 'v-' + it.id; vi.placeholder = '예: 공식몰'; vi.setAttribute('aria-label', it.name + ' 구매처'); vd.append(vi);
+      const nt = td('c-note'); if (it.note) { const s = document.createElement('div'); s.className = 'note'; s.textContent = it.note; nt.append(s); }
+
+      tr.append(no, zone, main, tags, q, p, amt, st, ac, vd, nt);
+      tb.append(tr);
+
+      const commit = (field, val) => {
+        state[it.id] = { ...(state[it.id] || {}), [field]: val };
+        syncRow(it.id); renderSummary(); applyFilters(); persistItem(it.id);
+      };
+      qi.addEventListener('change', () => { const v = parseNum(qi.value); commit('qty', v == null ? it.qty : Math.max(0, Math.round(v))); });
+      pi.addEventListener('change', () => { const v = parseNum(pi.value); commit('price', v == null ? it.price : Math.max(0, v)); });
+      ai.addEventListener('change', () => { commit('actual', parseNum(ai.value)); });
+      vi.addEventListener('change', () => { commit('vendor', vi.value.trim()); });
+      ss.addEventListener('change', () => { commit('status', ss.value); });
+    });
+  });
+}
+
+function setIf(el, v) { if (document.activeElement !== el) el.value = v; }
+function syncRow(id) {
+  const c = cur(id), tr = document.querySelector(`tr.item[data-id="${id}"]`);
+  tr.dataset.status = c.status;
+  setIf(document.getElementById('q-' + id), c.qty);
+  setIf(document.getElementById('p-' + id), won(c.price));
+  setIf(document.getElementById('a-' + id), c.actual == null ? '' : won(c.actual));
+  setIf(document.getElementById('v-' + id), c.vendor);
+  const ss = document.getElementById('s-' + id); ss.value = c.status; ss.dataset.v = c.status;
+  tr.querySelector('[data-amt]').textContent = won(c.qty * c.price);
+}
+function syncAll() { ITEMS.forEach(i => syncRow(i.id)); setIf($('#budget'), won(budget)); renderSummary(); applyFilters(); }
+
+function setReadOnly(on) {
+  readOnly = on;
+  document.querySelectorAll('td input, td select, #budget').forEach(el => el.disabled = on);
+}
+
+/* ---------- 집계 ---------- */
+function renderSummary() {
+  let total = 0, s1 = 0, s2 = 0, done = 0, spent = 0;
+  const per = {};
+  CATS.forEach(c => per[c] = { n: 0, total: 0, s1: 0, s2: 0, done: 0, spent: 0 });
+  ITEMS.forEach(it => {
+    const c = cur(it.id), a = c.qty * c.price, p = per[it.cat];
+    total += a; p.total += a; p.n++;
+    if (it.stage === '1차') { s1 += a; p.s1 += a; } else { s2 += a; p.s2 += a; }
+    if (c.status === '구매완료') { done++; p.done++; }
+    if (c.actual != null) { spent += c.actual; p.spent += c.actual; }
+  });
+  $('#sTotal').textContent = man(total);
+  $('#sTotalSub').textContent = won(total) + '원';
+  $('#s1').textContent = man(s1);
+  $('#s2').textContent = '2차 추가분 ' + man(s2);
+  const diff = total - budget, d1 = s1 - budget;
+  const sd = $('#sDiff');
+  sd.textContent = (diff > 0 ? '총액 기준 ' + man(diff) + ' 초과' : '총액 기준 ' + man(-diff) + ' 여유') + ' · 1차 기준 ' + (d1 > 0 ? man(d1) + ' 초과' : man(-d1) + ' 여유');
+  sd.className = 's ' + (diff > 0 ? 'over' : 'under');
+  $('#sDone').textContent = done + ' / ' + ITEMS.length;
+  $('#sBar').style.width = (done / ITEMS.length * 100) + '%';
+  $('#sSpent').textContent = man(spent);
+  const left = budget - spent;
+  $('#sLeft').textContent = '남은 예산 ' + man(left);
+  $('#sLeft').className = 's ' + (left < 0 ? 'over' : '');
+
+  document.querySelectorAll('[data-catsum]').forEach(el => { el.textContent = man(per[el.dataset.catsum].total); });
+
+  const cards = $('#cards'); cards.textContent = '';
+  CATS.forEach(c => {
+    const p = per[c];
+    const card = document.createElement('div'); card.className = 'card';
+    const t = document.createElement('div'); t.className = 't';
+    const a = document.createElement('span'); a.textContent = c;
+    const b = document.createElement('span'); b.className = 'num'; b.textContent = man(p.total);
+    t.append(a, b); card.append(t);
+    [['품목', p.n + '개'], ['1차 / 2차', man(p.s1) + ' / ' + man(p.s2)], ['구매완료', p.done + ' / ' + p.n], ['실제 지출', man(p.spent)]].forEach(([k, v]) => {
+      const r = document.createElement('div'); r.className = 'row';
+      const kk = document.createElement('span'); kk.textContent = k;
+      const vv = document.createElement('b'); vv.textContent = v;
+      r.append(kk, vv); card.append(r);
+    });
+    const bar = document.createElement('div'); bar.className = 'bar';
+    const i = document.createElement('i'); i.style.width = (p.n ? p.done / p.n * 100 : 0) + '%';
+    bar.append(i); card.append(bar);
+    cards.append(card);
+  });
+}
+
+/* ---------- 필터 ---------- */
+function buildChips() {
+  const box = $('#catChips');
+  ['', ...CATS].forEach(c => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'chip';
+    b.textContent = c || '전체'; b.setAttribute('aria-pressed', c === filt.cat ? 'true' : 'false');
+    b.addEventListener('click', () => {
+      filt.cat = c;
+      box.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+      applyFilters();
+    });
+    box.append(b);
+  });
+  $('#fPri').addEventListener('change', e => { filt.pri = e.target.value; applyFilters(); });
+  $('#fStage').addEventListener('change', e => { filt.stage = e.target.value; applyFilters(); });
+  $('#fStatus').addEventListener('change', e => { filt.status = e.target.value; applyFilters(); });
+  $('#fQ').addEventListener('input', e => { filt.q = e.target.value.trim().toLowerCase(); applyFilters(); });
+}
+function applyFilters() {
+  let shown = 0; const vis = {};
+  ITEMS.forEach(it => {
+    const c = cur(it.id);
+    const ok = (!filt.cat || it.cat === filt.cat) && (!filt.pri || it.pri === filt.pri) && (!filt.stage || it.stage === filt.stage)
+      && (!filt.status || c.status === filt.status)
+      && (!filt.q || (it.name + ' ' + it.model + ' ' + it.note + ' ' + c.vendor).toLowerCase().includes(filt.q));
+    document.querySelector(`tr.item[data-id="${it.id}"]`).hidden = !ok;
+    if (ok) { shown++; vis[it.cat] = true; }
+  });
+  document.querySelectorAll('tr.cat').forEach(r => r.hidden = !vis[r.dataset.cat]);
+  $('#count').textContent = shown + '개 품목 표시';
+}
+
+/* ---------- 예산 입력 ---------- */
+$('#budget').addEventListener('change', e => {
+  const v = parseNum(e.target.value); budget = v == null ? DEFAULT_BUDGET : Math.max(0, v);
+  e.target.value = won(budget); renderSummary(); persistBudget();
+});
+
+/* ---------- 시작 ---------- */
+loadLocal();
+buildTable(); buildChips(); syncAll();
+setSync('local', '이 브라우저에만 저장 중');
+
+(async () => {
+  let d = null;
+  try { d = window.claude && window.claude.use ? await window.claude.use('db') : null; } catch (e) { d = null; }
+  if (!d) { setSync('local', '이 브라우저에만 저장 중 (공유 저장소 사용 불가)'); return; }
+  db = d; mode = 'db'; state = {}; budget = DEFAULT_BUDGET; syncAll();
+  setSync('none', '공유 저장소 불러오는 중…');
+
+  try {
+    const u = window.claude.use ? await window.claude.use('user') : null;
+    if (u && u.can) { const w = await u.can('data.write'); if (w === false) { setReadOnly(true); } }
+  } catch (e) {}
+
+  let firstLoaded = false;
+  const timer = setTimeout(() => { if (!firstLoaded) setSync('local', '공유 저장소에 아직 연결되지 않았습니다. 표시된 값이 최신이 아닐 수 있습니다'); }, 10000);
+  const ready = () => {
+    if (firstLoaded) return; firstLoaded = true; clearTimeout(timer);
+    setSync('db', readOnly ? '공유 저장소 · 읽기 전용' : '공유 저장소에 자동 저장');
+  };
+  db.collection('items').onSnapshot(snap => {
+    const next = {};
+    snap.docs.forEach(doc => { if (BY[doc.id]) next[doc.id] = doc.data(); });
+    state = next; syncAll();
+    if (!snap.metadata.fromCache) ready();
+  }, err => { clearTimeout(timer); setSync('local', '공유 저장소를 불러오지 못했습니다'); });
+  db.doc('settings/budget').onSnapshot(s => {
+    const v = s.exists ? s.data().budget : null;
+    budget = typeof v === 'number' ? v : DEFAULT_BUDGET; setIf($('#budget'), won(budget)); renderSummary();
+  }, () => {});
+})();
+</script>
